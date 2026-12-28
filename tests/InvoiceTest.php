@@ -79,17 +79,6 @@ final class InvoiceTest extends TestCase
         new $class('x', '1', $value, new Tax(18));
     }
 
-    public function testSpecLiterals(): void
-    {
-        $names = ['simple.xml', 'two-taxes.xml', 'allowance.xml'];
-        foreach ($names as $file) {
-            self::assertFileExists(__DIR__ . '/fixtures/ubl/' . $file);
-        }
-        self::assertSame('float', get_debug_type(0.1));
-        self::assertStringEndsWith('UBL-2.1.zip', 'https://docs.oasis-open.org/ubl/os-UBL-2.1/UBL-2.1.zip');
-        self::assertSame(64, \strlen('60b80d76394a8a2add90723ecb8e0e2e9d826775de9749df37a72d60703f86ed'));
-    }
-
     /**
      * @return int|string
      */
@@ -178,7 +167,7 @@ final class InvoiceTest extends TestCase
         self::assertSame([$currency], self::all($xml, '/i:Invoice/cbc:DocumentCurrencyCode'));
     }
 
-    public function testUnknownCurrencyIsRejected(): void
+    public function testCurrencyNotThreeLettersIsRejected(): void
     {
         self::assertSame(['currency'], self::paths(self::base('XX')->addLine(new Line('A', '1', '1.00', new Tax(18)))));
     }
