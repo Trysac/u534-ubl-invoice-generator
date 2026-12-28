@@ -3,35 +3,29 @@
 ## Running
 
 ```sh
-php vendor/bin/phpunit   # PHPUnit tests, property tests included
-php scripts/check.php    # every gate, as CI and the factory run it
+composer install
+php vendor/bin/phpunit                      # all tests except the conformance group
+php vendor/bin/phpunit --group conformance  # schema validation against UBL-Invoice-2.1.xsd
 ```
+
+The conformance group reads the schema from `UBL_DIR` if that environment variable is set, otherwise from `build/ubl-2.1`. Without the schema file the tests are skipped with a message.
+
+## Test files
+
+Tests live in `tests/` in the namespace `Trysac\UblInvoiceGenerator\Tests`.
+
+- `tests/InvoiceTest.php`: tests of the public API. It covers the totals of a one-line invoice, the root element and namespace, `TypeError` for float amounts, integer minor units and whole quantities, half-up rounding per line, tax subtotal ordering by category and rate, document allowances and charges, line allowances and charges, the three currencies `PEN`, `EUR` and `USD`, rejection of unknown currencies, collection of all problems, invalid dates, party, line and tax field checks, the allowance and amount limits, the Builder line and charge limits, and the escaping of text. It also checks that the three fixture files exist.
+- `tests/ConformanceTest.php`: marked with `#[Group('conformance')]`. For each fixture it generates the XML and validates it with `DOMDocument::schemaValidate()` against the UBL 2.1 Invoice schema. It is skipped when the schema file is absent.
+- `tests/InvoiceFixtures.php`: builds the invoices used by the tests and the fixtures: `simple`, `two-taxes` and `allowance`, with invented parties.
+- `tests/TextTest.php`, `tests/TextPropertiesTest.php`: tests of the text validation in `Text`, with fixed cases and generated cases.
+- `tests/TotalsPropertiesTest.php`: generated-input tests of the totals computed by `Totals`.
+
+## Fixtures
+
+`tests/fixtures/ubl/simple.xml`, `two-taxes.xml` and `allowance.xml` are UBL 2.1 example documents for the three fixture invoices. `InvoiceTest` checks that they exist. The reviewed test code does not compare them byte for byte with the generated output.
 
 ## Policy
 
-- Line coverage of `src/` (measured by PHPUnit with pcov or Xdebug) must stay at or above 80 %;
-  the gate fails below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`expectException`) and their messages.
-- Property tests state invariants such as idempotence or round trips: a data provider generates
-  inputs with `Random\Randomizer` over a seeded `Mt19937` engine, so every run checks the same cases.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order (PHPUnit runs
-  them in random order).
-
-## Tiers
-
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Mark the test class or method
-  with `#[Group('conformance')]`; the tests gate excludes the group (`--exclude-group
-  conformance`) unless `scripts/check.php` runs with `FABRICA_CI=1`, while PHPStan always
-  analyses it. The CI `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools are
-  installed by the optional `ci/conformance-setup.sh` (bash, CI only; verify every download
-  against a pinned SHA-256), and tests call `self::markTestSkipped()` with a clear message when
-  their tool is missing.
-
-## Layout
-
-Tests live in `tests/` in the namespace `Trysac\UblInvoiceGenerator\Tests`, one `*Test.php` class per
-area. Fixtures and golden files go in `tests/fixtures/` (read them with `__DIR__ . '/fixtures/...'`).
+- Tests exercise the public API and assert returned values and thrown exceptions with their paths.
+- Tests use no network and no wall clock; the issue date is passed explicitly.
+- Conformance tests are isolated in the `conformance` group so that the default run does not need the schema.

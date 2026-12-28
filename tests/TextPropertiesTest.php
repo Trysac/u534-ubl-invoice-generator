@@ -6,48 +6,64 @@ namespace Trysac\UblInvoiceGenerator\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Random\Engine\Mt19937;
-use Random\Randomizer;
+use Trysac\UblInvoiceGenerator\Decimal;
 use Trysac\UblInvoiceGenerator\Text;
 
 /**
- * Property tests: invariants of Text::normalize() over generated inputs (a fixed seed keeps them reproducible).
+ * Property tests of the helpers, with a fixed seed.
  *
  * @internal
  */
 final class TextPropertiesTest extends TestCase
 {
-    private const int SEED = 20_260_101;
-    private const int CASES = 200;
-    private const string ALPHABET = " \t\n\rabcXYZ019-_.~é";
-
     /**
-     * Non-blank strings of 1 to 40 characters drawn from a mixed alphabet.
-     *
-     * @return iterable<string, array{string}>
+     * @return iterable<string, array{int}>
      */
-    public static function inputs(): iterable
+    public static function units(): iterable
     {
-        $random = new Randomizer(new Mt19937(self::SEED));
-        for ($case = 0; $case < self::CASES; ++$case) {
-            $input = $random->getBytesFromString(self::ALPHABET, $random->getInt(1, 40));
-            if ('' !== trim($input)) {
-                yield "case {$case}" => [$input];
-            }
+        mt_srand(42);
+        for ($i = 0; $i < 60; ++$i) {
+            $value = mt_rand(0, 99_999_999) * 1000 + mt_rand(0, 999);
+
+            yield 'units ' . $i => [$value];
         }
     }
 
-    #[DataProvider('inputs')]
-    public function testNormalizingTwiceChangesNothing(string $input): void
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function printable(): iterable
     {
-        $once = Text::normalize($input);
-        self::assertSame($once, Text::normalize($once));
+        mt_srand(7);
+        for ($i = 0; $i < 40; ++$i) {
+            $text = '';
+            $length = mt_rand(1, 50);
+            for ($j = 0; $j < $length; ++$j) {
+                $text .= \chr(mt_rand(33, 126));
+            }
+
+            yield 'text ' . $i => [$text];
+        }
     }
 
-    #[DataProvider('inputs')]
-    public function testOutputHasNoSurroundingWhitespace(string $input): void
+    #[DataProvider('units')]
+    public function testFormatThenParseRoundTrips(int $units): void
     {
-        $output = Text::normalize($input);
-        self::assertSame(trim($output), $output);
+        self::assertSame($units, Decimal::parse(Decimal::format($units, 4), false, 4)?->units);
+    }
+
+    #[DataProvider('units')]
+    public function testMinorFormatThenParseRoundTrips(int $units): void
+    {
+        $minor = intdiv($units, 100);
+        self::assertSame($minor * 100, Decimal::parse(Decimal::minor($minor), true, 2)?->units);
+    }
+
+    #[DataProvider('printable')]
+    public function testPrintableTextIsValidAndControlCharactersBreakIt(string $text): void
+    {
+        self::assertTrue(Text::isValid($text, 200));
+        self::assertFalse(Text::isValid($text . \chr(1), 200));
+        self::assertFalse(Text::isValid($text, \strlen($text) - 1));
     }
 }

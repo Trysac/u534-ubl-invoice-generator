@@ -5,26 +5,22 @@ declare(strict_types=1);
 namespace Trysac\UblInvoiceGenerator;
 
 /**
- * Text helpers of this library.
+ * Validation of free text that will be written into the XML document.
  */
 final class Text
 {
     /**
-     * Trims surrounding whitespace and lower-cases the ASCII letters of the text.
+     * Tells whether the text is non-blank, valid UTF-8, free of characters XML 1.0 forbids, and short enough.
      *
-     * @param string $input the text to normalize
-     *
-     * @return non-empty-string the trimmed, lower-cased text
-     *
-     * @throws BlankInputException when nothing is left after trimming, instead of returning an empty string
+     * @param string $value the text to check
+     * @param int $maxBytes the maximum length in bytes
      */
-    public static function normalize(string $input): string
+    public static function isValid(string $value, int $maxBytes): bool
     {
-        $trimmed = trim($input);
-        if ('' === $trimmed) {
-            throw new BlankInputException();
+        if ('' === trim($value) || \strlen($value) > $maxBytes) {
+            return false;
         }
 
-        return strtolower($trimmed);
+        return 1 === preg_match('/^[\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]+$/uD', $value);
     }
 }
