@@ -1,16 +1,15 @@
 # ubl-invoice-generator
 
-> Builds UBL 2.1 invoices in XML from typed PHP objects, with decimal totals, tax summaries and checks before writing the document Composer package `trysac/u534-ubl-invoice-generator`, namespace `Trysac\UblInvoiceGenerator`, MIT
-> licensed, PHP >= 8.4, standard library only.
+> Builds UBL 2.1 invoices in XML from typed PHP objects, with decimal totals, tax summaries and checks before writing the document. Composer package `trysac/u534-ubl-invoice-generator`, namespace `Trysac\UblInvoiceGenerator`, MIT licensed, PHP >= 8.4, standard library and the dom extension only.
 
 ## Docs
 
-- [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
-- [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
-- [Testing](docs/TESTING.md): how to run and extend the tests
+- [README](README.md): problem, install, usage example, public API, limits
+- [Architecture](docs/ARCHITECTURE.md): shape of the library and its classes
+- [Testing](docs/TESTING.md): how to run the tests and what they cover
+- [Security](docs/SECURITY.md): threat model and limits
 
 ## Optional
 
-- [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history
+- [Stack](docs/STACK.md): tools used
+- [Project](docs/PROJECT.md): objective, scope and timeline

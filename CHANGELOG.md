@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Add UBL 2.1 invoice generation from typed objects with exact decimal totals, per-category tax subtotals, allowances and charges, and collected validation errors.
 - Initial project structure from the factory utility template.
